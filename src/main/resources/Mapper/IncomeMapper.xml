@@ -1,0 +1,133 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.financialsystem.Mapper.IncomeMapper">
+
+    <resultMap id="BaseResultMap" type="com.itheima.financialsystem.pojo.entity.financeIncome">
+        <id column="income_id" property="incomeId"/>
+        <result column="user_id" property="userId"/>
+        <result column="income_amount" property="incomeAmount"/>
+        <result column="income_type" property="incomeType"/>
+        <result column="income_source" property="incomeSource"/>
+        <result column="income_time" property="incomeTime"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="status" property="status"/>
+        <result column="attachment_path" property="attachmentPath"/>
+        <result column="reviewer_id" property="reviewerId"/>
+        <result column="review_time" property="reviewTime"/>
+        <result column="review_comment" property="reviewComment"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        income_id, user_id, income_amount, income_type, income_source, income_time, remark, create_time, update_time, status, attachment_path, reviewer_id, review_time, review_comment
+    </sql>
+
+    <!-- 新增收入 -->
+    <insert id="insert" parameterType="com.itheima.financialsystem.pojo.entity.financeIncome" useGeneratedKeys="true" keyProperty="incomeId">
+        INSERT INTO finance_income (user_id, income_amount, income_type, income_source, income_time, remark, create_time, update_time, status, attachment_path)
+        VALUES (#{userId}, #{incomeAmount}, #{incomeType}, #{incomeSource}, #{incomeTime}, #{remark}, #{createTime}, #{updateTime}, #{status}, #{attachmentPath})
+    </insert>
+
+    <!-- 删除收入 -->
+    <delete id="deleteById">
+        DELETE FROM finance_income WHERE income_id = #{incomeId}
+    </delete>
+
+    <!-- 修改收入 -->
+    <update id="update" parameterType="com.itheima.financialsystem.pojo.entity.financeIncome">
+        UPDATE finance_income
+        <set>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="incomeAmount != null">income_amount = #{incomeAmount},</if>
+            <if test="incomeType != null and incomeType != ''">income_type = #{incomeType},</if>
+            <if test="incomeSource != null and incomeSource != ''">income_source = #{incomeSource},</if>
+            <if test="incomeTime != null">income_time = #{incomeTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="attachmentPath != null and attachmentPath != ''">attachment_path = #{attachmentPath},</if>
+            <if test="reviewerId != null">reviewer_id = #{reviewerId},</if>
+            <if test="reviewTime != null">review_time = #{reviewTime},</if>
+            <if test="reviewComment != null and reviewComment != ''">review_comment = #{reviewComment},</if>
+        </set>
+        WHERE income_id = #{incomeId}
+    </update>
+
+    <!-- 根据ID查询 -->
+    <select id="getById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM finance_income WHERE income_id = #{incomeId}
+    </select>
+
+    <!-- 分页条件查询 -->
+    <select id="pageQuery" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM finance_income
+        <where>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="incomeType != null and incomeType != ''">
+                AND income_type = #{incomeType}
+            </if>
+            <if test="incomeSource != null and incomeSource != ''">
+                AND income_source = #{incomeSource}
+            </if>
+            <if test="beginTime != null and beginTime != ''">
+                AND income_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND income_time &lt;= #{endTime}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
+
+
+    <!-- 按日期范围查询收入 -->
+    <select id="listByDateRange" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM finance_income
+        <where>
+            <if test="date != null and date != ''">
+                AND DATE(income_time) = #{date}
+            </if>
+            <if test="beginTime != null">
+                AND income_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null">
+                AND income_time &lt;= #{endTime}
+            </if>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+        </where>
+        ORDER BY income_time DESC
+    </select>
+
+    <select id="countPageQuery" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM finance_income
+        <where>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="incomeType != null and incomeType != ''">
+                AND income_type = #{incomeType}
+            </if>
+            <if test="incomeSource != null and incomeSource != ''">
+                AND income_source = #{incomeSource}
+            </if>
+            <if test="beginTime != null and beginTime != ''">
+                AND income_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND income_time &lt;= #{endTime}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+    </select>
+</mapper>

@@ -1,0 +1,133 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.financialsystem.Mapper.ExpenseMapper">
+
+    <resultMap id="BaseResultMap" type="com.itheima.financialsystem.pojo.entity.financeExpense">
+        <id column="expense_id" property="expenseId"/>
+        <result column="user_id" property="userId"/>
+        <result column="expense_amount" property="expenseAmount"/>
+        <result column="expense_type" property="expenseType"/>
+        <result column="pay_way" property="payWay"/>
+        <result column="expense_time" property="expenseTime"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="status" property="status"/>
+        <result column="attachment_path" property="attachmentPath"/>
+        <result column="reviewer_id" property="reviewerId"/>
+        <result column="review_time" property="reviewTime"/>
+        <result column="review_comment" property="reviewComment"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        expense_id, user_id, expense_amount, expense_type, pay_way, expense_time, remark, create_time, update_time, status, attachment_path, reviewer_id, review_time, review_comment
+    </sql>
+
+    <!-- 新增支出 -->
+    <insert id="insert" parameterType="com.itheima.financialsystem.pojo.entity.financeExpense" useGeneratedKeys="true" keyProperty="expenseId">
+        INSERT INTO finance_expense (user_id, expense_amount, expense_type, pay_way, expense_time, remark, create_time, update_time, status, attachment_path)
+        VALUES (#{userId}, #{expenseAmount}, #{expenseType}, #{payWay}, #{expenseTime}, #{remark}, #{createTime}, #{updateTime}, #{status}, #{attachmentPath})
+    </insert>
+
+    <!-- 删除支出 -->
+    <delete id="deleteById">
+        DELETE FROM finance_expense WHERE expense_id = #{expenseId}
+    </delete>
+
+    <!-- 修改支出 -->
+    <update id="update" parameterType="com.itheima.financialsystem.pojo.entity.financeExpense">
+        UPDATE finance_expense
+        <set>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="expenseAmount != null">expense_amount = #{expenseAmount},</if>
+            <if test="expenseType != null and expenseType != ''">expense_type = #{expenseType},</if>
+            <if test="payWay != null and payWay != ''">pay_way = #{payWay},</if>
+            <if test="expenseTime != null">expense_time = #{expenseTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="attachmentPath != null and attachmentPath != ''">attachment_path = #{attachmentPath},</if>
+            <if test="reviewerId != null">reviewer_id = #{reviewerId},</if>
+            <if test="reviewTime != null">review_time = #{reviewTime},</if>
+            <if test="reviewComment != null and reviewComment != ''">review_comment = #{reviewComment},</if>
+        </set>
+        WHERE expense_id = #{expenseId}
+    </update>
+
+    <!-- 根据ID查询 -->
+    <select id="getById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM finance_expense WHERE expense_id = #{expenseId}
+    </select>
+
+    <!-- 分页条件查询 -->
+    <select id="pageQuery" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM finance_expense
+        <where>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="expenseType != null and expenseType != ''">
+                AND expense_type = #{expenseType}
+            </if>
+            <if test="payWay != null and payWay != ''">
+                AND pay_way = #{payWay}
+            </if>
+            <if test="beginTime != null and beginTime != ''">
+                AND expense_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND expense_time &lt;= #{endTime}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
+
+
+    <!-- 按日期范围查询支出 -->
+    <select id="listByDateRange" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM finance_expense
+        <where>
+            <if test="date != null and date != ''">
+                AND DATE(expense_time) = #{date}
+            </if>
+            <if test="beginTime != null">
+                AND expense_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null">
+                AND expense_time &lt;= #{endTime}
+            </if>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+        </where>
+        ORDER BY expense_time DESC
+    </select>
+
+    <select id="countPageQuery" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM finance_expense
+        <where>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="expenseType != null and expenseType != ''">
+                AND expense_type = #{expenseType}
+            </if>
+            <if test="payWay != null and payWay != ''">
+                AND pay_way = #{payWay}
+            </if>
+            <if test="beginTime != null and beginTime != ''">
+                AND expense_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND expense_time &lt;= #{endTime}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+    </select>
+</mapper>
